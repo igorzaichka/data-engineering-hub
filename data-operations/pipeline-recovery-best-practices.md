@@ -1,0 +1,9 @@
+# Pipeline Recovery Best Practices
+
+- **Measure delivered completeness**: Assign an owner and deadline; alert on missing source intervals, stale publication, and rejects. Record counts, runtime, and cost. Scheduler success alone cannot prove data completeness.
+- **Fix replay inputs**: Use explicit intervals, timezones, and source versions where available. Make writes idempotent with keyed upserts or interval replacement; retries must not duplicate sales. Follow [Airflow task guidance](https://airflow.apache.org/docs/apache-airflow/stable/best-practices.html#creating-a-task).
+- **Commit before checkpointing**: Advance the source watermark only after validation and durable publication. Record run ID and published version. If publication succeeds but checkpoint persistence fails, a retry must recognize that commit or safely repeat it.
+- **Bound retries**: Retry transient failures with capped backoff. Stop and repair invalid credentials or incompatible schemas; do not repeatedly retry unchanged failures.
+- **Check recovery history**: Verify source and checkpoint retention before replay. If history expired, rebuild from a consistent snapshot and reconcile the gap before resuming; do not skip missing changes.
+- **Bound backfills**: Specify intervals, preview scope, and cap concurrency to protect scheduled loads. Airflow provides [backfill concurrency controls](https://airflow.apache.org/docs/apache-airflow/stable/core-concepts/backfill.html#concurrency-control). Compare representative totals; retain the previous publication for rollback where supported.
+- **Keep a runbook**: Identify the missing interval, inspect source lag and rejects, repair the cause, replay, rerun [quality gates](../data-quality/data-quality-best-practices.md), and notify consumers. Record ownership and rollback dependencies in [data governance](../data-governance/README.md).
